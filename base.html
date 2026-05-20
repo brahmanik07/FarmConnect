@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FarmConnect{% endblock %}</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <a href="/" class="brand">🌾 FarmConnect</a>
+        <div class="nav-links">
+            {% if session.get('user_id') %}
+                <a href="/marketplace">Marketplace</a>
+                {% if session.get('role') == 'Farmer' %}
+                    <a href="/ai-advisor">AI Advisor</a>
+                {% endif %}
+                <div class="user-badge">
+                    {% if session.get('role') == 'Farmer' %}👨‍🌾{% else %}🧑‍💼{% endif %}
+                    {{ session.get('name') }} ({{ session.get('role') }})
+                </div>
+                <a href="/logout" class="btn btn-secondary" style="padding: 0.4rem 1rem; border-radius: 50px; text-decoration: none;">Logout</a>
+            {% else %}
+                <a href="/login">Login</a>
+                <a href="/register" class="btn btn-primary" style="padding: 0.4rem 1.2rem; border-radius: 50px; color: white; text-decoration: none;">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2026 FarmConnect | Sustainable Smart Agriculture
+    </footer>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

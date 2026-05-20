@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Marketplace - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="marketplace-grid">
+    <!-- Left Section: listings and comparisons -->
+    <div>
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                <h2>🌾 Marketplace Listings</h2>
+                
+                <!-- Sort and Filter -->
+                <form method="get" action="/marketplace" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                    <input type="text" name="search" placeholder="Search crops..." value="{{ search_query }}" style="width: 180px; padding: 0.5rem 1rem;">
+                    
+                    <select name="sort" onchange="this.form.submit()" style="width: 180px; padding: 0.5rem 1rem;">
+                        <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Sort by Date</option>
+                        <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    </select>
+                    
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Filter</button>
+                </form>
+            </div>
+
+            {% if listings %}
+                <div style="overflow-x: auto;">
+                    <table class="listings-table">
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Seller</th>
+                                <th>Available Qty</th>
+                                <th>Price per kg</th>
+                                <th>Delivery</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for listing in listings %}
+                                <tr>
+                                    <td><strong>{{ listing.crop_name }}</strong></td>
+                                    <td>👨‍🌾 {{ listing.seller_name }} ({{ listing.location }})</td>
+                                    <td>{{ listing.quantity }} kg</td>
+                                    <td><span class="price-tag">₹{{ listing.price_per_kg }}</span></td>
+                                    <td>{{ listing.delivery_method }}</td>
+                                    <td>
+                                        {% if session.get('role') == 'Buyer' %}
+                                            <button class="btn btn-primary" onclick="openBuyModal('{{ listing.id }}', '{{ listing.crop_name }}', '{{ listing.price_per_kg }}', '{{ listing.quantity }}')" style="padding: 0.4rem 0.8rem; font-size: 0.85rem; border-radius: 6px;">Buy</button>
+                                        {% else %}
+                                            <span style="color: var(--text-muted); font-size: 0.85rem;">Farmer View Only</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
+                    <span style="font-size: 3rem;">📭</span>
+                    <p style="margin-top: 1rem;">No crop listings found. Try adjusting your search.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Orders list -->
+        <div class="glass-card">
+            <h2>📦 Orders and Transactions</h2>
+            {% if orders %}
+                <div style="overflow-x: auto;">
+                    <table class="listings-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Crop</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                                <th>{% if session.get('role') == 'Farmer' %}Buyer{% else %}Seller{% endif %}</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td><strong>{{ order.crop_name }}</strong></td>
+                                    <td>{{ order.quantity }} kg</td>
+                                    <td><strong>₹{{ order.total_price }}</strong></td>
+                                    <td>
+                                        {% if session.get('role') == 'Farmer' %}
+                                            🧑‍💼 {{ order.buyer_name }}
+                                        {% else %}
+                                            👨‍🌾 {{ order.seller_name }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.date_ordered }}</td>
+                                    <td>
+                                        <span class="status-badge {{ order.status|lower }}">{{ order.status }}</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 2rem 0; color: var(--text-muted); font-size: 0.95rem;">
+                    No recent transaction orders.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Section: Farmer Add Listing form -->
+    <div>
+        {% if session.get('role') == 'Farmer' %}
+            <div class="glass-card">
+                <h2>🛒 Submit a Sell Order</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">List your harvest for buyers to discover and buy competitively.</p>
+                
+                <form method="post" action="/add-listing">
+                    <div class="form-group">
+                        <label for="crop_name">Select Crop / Product</label>
+                        <select name="crop_name" id="crop_name" required>
+                            <option value="">-- Choose Crop --</option>
+                            <option value="Rice">Rice 🍚</option>
+                            <option value="Dal">Dal / Pulses 🫘</option>
+                            <option value="Wheat">Wheat 🌾</option>
+                            <option value="Potatoes">Potatoes 🥔</option>
+                            <option value="Tomatoes">Tomatoes 🍅</option>
+                            <option value="Onions">Onions 🧅</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price_per_kg">Price per kg (₹)</label>
+                        <input type="number" id="price_per_kg" name="price_per_kg" placeholder="e.g. 35" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Quantity (kg)</label>
+                        <input type="number" id="quantity" name="quantity" placeholder="e.g. 100" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="delivery">Delivery Method</label>
+                        <select name="delivery_method" id="delivery" required>
+                            <option value="Farm Pickup">Farm Pickup</option>
+                            <option value="Collection Center Drop-off">Collection Center Drop-off</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">List Harvest</button>
+                </form>
+            </div>
+        {% else %}
+            <!-- Buyer profile / helper -->
+            <div class="glass-card" style="background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%); color: white;">
+                <h2 style="color: white; margin-bottom: 0.5rem;">🏪 Smart Price Comparison</h2>
+                <p style="opacity: 0.9; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1rem;">We index prices from local farms. Sort by **Price: Low to High** to find the absolute best values for quality products from verified farms!</p>
+                <div style="background: rgba(255,255,255,0.1); border-radius: 8px; padding: 1rem; font-size: 0.9rem;">
+                    💡 Buying direct supports local farmers and eliminates middleman costs!
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Purchase Modal (for Buyers) -->
+<div id="buyModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center;">
+    <div class="glass-card" style="width: 100%; max-width: 400px; background: white;">
+        <h2 style="margin-bottom: 1rem;">Confirm Purchase</h2>
+        <form method="post" action="/buy-crop">
+            <input type="hidden" name="listing_id" id="buyListingId">
+            <div class="form-group">
+                <label>Product</label>
+                <input type="text" id="buyCropName" readonly style="background: #eee;">
+            </div>
+            <div class="form-group">
+                <label>Price per kg</label>
+                <input type="text" id="buyPrice" readonly style="background: #eee;">
+            </div>
+            <div class="form-group">
+                <label for="buyQty">Purchase Quantity (kg)</label>
+                <input type="number" name="quantity" id="buyQty" min="1" required oninput="updateTotalPayout()">
+                <small style="color: var(--text-muted)">Max Available: <span id="maxQtyLabel">0</span> kg</small>
+            </div>
+            <div style="background: #f0faf5; padding: 1rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <span style="font-weight: 600;">Total Payout</span>
+                <span id="buyTotal" style="font-size: 1.4rem; font-weight: bold; color: var(--primary-color);">₹0</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeBuyModal()" style="flex: 1;">Cancel</button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Confirm Buy</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    let activePrice = 0;
+    let maxQuantity = 0;
+
+    function openBuyModal(id, cropName, price, maxQty) {
+        document.getElementById('buyListingId').value = id;
+        document.getElementById('buyCropName').value = cropName;
+        document.getElementById('buyPrice').value = `₹${price} / kg`;
+        document.getElementById('buyQty').value = 1;
+        document.getElementById('buyQty').max = maxQty;
+        document.getElementById('maxQtyLabel').textContent = maxQty;
+        
+        activePrice = parseFloat(price);
+        maxQuantity = parseFloat(maxQty);
+        
+        updateTotalPayout();
+        
+        document.getElementById('buyModal').style.display = 'flex';
+    }
+
+    function closeBuyModal() {
+        document.getElementById('buyModal').style.display = 'none';
+    }
+
+    function updateTotalPayout() {
+        const qty = parseFloat(document.getElementById('buyQty').value) || 0;
+        if (qty > maxQuantity) {
+            document.getElementById('buyQty').value = maxQuantity;
+        }
+        const total = (qty > maxQuantity ? maxQuantity : qty) * activePrice;
+        document.getElementById('buyTotal').textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+    }
+</script>
+{% endblock %}

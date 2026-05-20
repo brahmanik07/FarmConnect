@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}AI Crop Advisor - FarmConnect{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+        <h2>🌿 Smart AI Crop Advisor</h2>
+        <p style="color: var(--text-muted);">Ask agricultural questions or upload a photo of a leaf/crop for diagnostic analysis & suggestions.</p>
+    </div>
+
+    <div class="chat-window">
+        <div class="chat-history" id="chatHistory">
+            <!-- Initial AI message -->
+            <div class="chat-bubble ai">
+                👋 Hello <strong>{{ session.get('name') }}</strong>! I am your AI Agriculture Advisor. How can I help you today?
+                <br><br>
+                💡 **What you can ask me:**
+                - *What should I do to prevent rice leaf blast?*
+                - *How often should I irrigate my wheat crops?*
+                - *Upload a photo of your leaf to detect pest damage and get treatment solutions!*
+            </div>
+
+            {% for query in chat_history %}
+                <!-- User Question -->
+                <div class="chat-bubble user">
+                    {% if query.image_path %}
+                        <img src="{{ url_for('static', filename='uploads/' + query.image_path) }}" alt="Uploaded leaf">
+                    {% endif %}
+                    {{ query.question }}
+                </div>
+                <!-- AI Answer -->
+                <div class="chat-bubble ai animate-entrance">
+                    {{ query.answer|safe }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <form method="post" action="/ai-advisor" enctype="multipart/form-data" id="chatForm">
+            <!-- Image Preview Panel -->
+            <div id="imagePreviewContainer" style="display: none; align-items: center; gap: 1rem; padding: 0.5rem 1rem; background: #f0faf5; border-radius: 8px; border: 1px dashed var(--primary-color); margin-bottom: 0.5rem;">
+                <img id="imagePreview" src="#" alt="Preview" style="max-height: 50px; border-radius: 4px;">
+                <span id="imageName" style="font-size: 0.85rem; color: var(--primary-color); font-weight: 600;">leaf.jpg</span>
+                <button type="button" onclick="clearImage()" style="background: none; border: none; color: #e63946; font-weight: bold; cursor: pointer; margin-left: auto;">✕ Remove</button>
+            </div>
+
+            <div class="chat-input-bar">
+                <label for="imageUpload" class="file-upload-label">
+                    📷
+                </label>
+                <input type="file" name="crop_image" id="imageUpload" accept="image/*" onchange="previewFile()">
+                
+                <input type="text" name="query" id="chatInput" placeholder="Ask about crop diseases, fertilizers, or growth tips..." required autocomplete="off">
+                
+                <button type="submit" class="btn btn-primary" id="sendBtn">
+                    <span id="sendText">➔</span>
+                    <span class="spinner" id="sendSpinner" style="display: none; width: 18px; height: 18px; border-width: 2px;"></span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Scroll chat history to bottom
+    const chatHistory = document.getElementById('chatHistory');
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+
+    function previewFile() {
+        const file = document.getElementById('imageUpload').files[0];
+        const preview = document.getElementById('imagePreview');
+        const previewContainer = document.getElementById('imagePreviewContainer');
+        const imageName = document.getElementById('imageName');
+        const chatInput = document.getElementById('chatInput');
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                imageName.textContent = file.name;
+                previewContainer.style.display = 'flex';
+                // If input is empty, prefill it with helpful diagnostic query
+                if (!chatInput.value.trim()) {
+                    chatInput.value = "Analyze this crop photo for disease/harm and provide solutions.";
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function clearImage() {
+        document.getElementById('imageUpload').value = "";
+        document.getElementById('imagePreviewContainer').style.display = 'none';
+        document.getElementById('imagePreview').src = "#";
+        document.getElementById('chatInput').value = "";
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', () => {
+        document.getElementById('sendText').style.display = 'none';
+        document.getElementById('sendSpinner').style.display = 'block';
+        document.getElementById('sendBtn').style.pointerEvents = 'none';
+    });
+</script>
+{% endblock %}

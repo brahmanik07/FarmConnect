@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Login - FarmConnect{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <div class="glass-card" style="width: 100%; max-width: 450px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <span style="font-size: 3rem;">🌾</span>
+            <h2 style="margin-top: 0.5rem; margin-bottom: 0.25rem;">Welcome back</h2>
+            <p style="color: var(--text-muted);">Please enter your details to sign in</p>
+        </div>
+
+        {% if error %}
+            <div style="background: #f8d7da; color: #842029; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="/login">
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <select name="phone_code" style="width: 90px; background: #fafafa;">
+                        <option value="+91">🇮🇳 +91</option>
+                        <option value="+1">🇺🇸 +1</option>
+                        <option value="+44">🇬🇧 +44</option>
+                    </select>
+                    <input type="tel" id="phone" name="phone" placeholder="9876543210" required maxlength="10">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-top: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="remember" style="width: 16px; height: 16px; margin: 0; accent-color: var(--primary-color);">
+                    <label for="remember" style="margin: 0; font-weight: normal; font-size: 0.85rem; cursor: pointer;">Remember me</label>
+                </div>
+                <a href="#" style="font-size: 0.85rem; color: var(--primary-color); text-decoration: none; font-weight: 600;">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sign In</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            Don't have an account? <a href="/register" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Register here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

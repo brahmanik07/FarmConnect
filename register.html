@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}Register - FarmConnect{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 500px;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <span style="font-size: 3rem;">🌾</span>
+            <h2 style="margin-top: 0.5rem; margin-bottom: 0.25rem;">Create an Account</h2>
+            <p style="color: var(--text-muted);">Join our smart agriculture community</p>
+        </div>
+
+        {% if error %}
+            <div style="background: #f8d7da; color: #842029; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                ⚠️ {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="/register" id="regForm">
+            <!-- Role Selection -->
+            <div class="form-group">
+                <label>Choose Your Role</label>
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div id="roleFarmer" onclick="selectRole('Farmer')" style="flex: 1; border: 2px solid var(--primary-color); border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; background: #f0faf5; font-weight: 600; color: var(--primary-color); transition: all 0.3s;">
+                        👨‍🌾 Farmer
+                    </div>
+                    <div id="roleBuyer" onclick="selectRole('Buyer')" style="flex: 1; border: 2px solid #ddd; border-radius: 12px; padding: 1rem; text-align: center; cursor: pointer; font-weight: 600; color: #888; transition: all 0.3s;">
+                        🧑‍💼 Buyer / Vendor
+                    </div>
+                </div>
+                <input type="hidden" name="role" id="roleInput" value="Farmer">
+            </div>
+
+            <!-- Unified Personal Fields -->
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" name="name" placeholder="e.g. Ramesh Kumar" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <select name="phone_code" style="width: 90px; background: #fafafa;">
+                        <option value="+91">🇮🇳 +91</option>
+                        <option value="+1">🇺🇸 +1</option>
+                        <option value="+44">🇬🇧 +44</option>
+                    </select>
+                    <input type="tel" id="phone" name="phone" placeholder="9876543210" required maxlength="10">
+                </div>
+            </div>
+
+            <!-- Farmer-Specific Farm Fields -->
+            <div id="farmerFields">
+                <div class="form-group">
+                    <label for="farm_name">Farm Name</label>
+                    <input type="text" id="farm_name" name="farm_name" placeholder="e.g. Green Valley Farm">
+                </div>
+                <div class="form-group">
+                    <label for="location">Location / Village</label>
+                    <input type="text" id="location" name="location" placeholder="e.g. Nashik, Maharashtra">
+                </div>
+                <div class="row" style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label for="farm_size">Farm Size (acres)</label>
+                        <input type="number" id="farm_size" name="farm_size" placeholder="5" min="0">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label for="farm_type">Farming Type</label>
+                        <select id="farm_type" name="farm_type">
+                            <option value="">Select type</option>
+                            <option>Crop Farming</option>
+                            <option>Organic Farming</option>
+                            <option>Mixed Farming</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Fields -->
+            <div class="form-group">
+                <label for="password">Create Password</label>
+                <input type="password" id="password" name="password" placeholder="Min 6 characters" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Create Account</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+            Already have an account? <a href="/login" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function selectRole(role) {
+        document.getElementById('roleInput').value = role;
+        const farmerBtn = document.getElementById('roleFarmer');
+        const buyerBtn = document.getElementById('roleBuyer');
+        const farmerFields = document.getElementById('farmerFields');
+
+        if (role === 'Farmer') {
+            farmerBtn.style.borderColor = 'var(--primary-color)';
+            farmerBtn.style.background = '#f0faf5';
+            farmerBtn.style.color = 'var(--primary-color)';
+            
+            buyerBtn.style.borderColor = '#ddd';
+            buyerBtn.style.background = 'transparent';
+            buyerBtn.style.color = '#888';
+
+            farmerFields.style.display = 'block';
+            document.getElementById('farm_name').required = true;
+            document.getElementById('location').required = true;
+        } else {
+            buyerBtn.style.borderColor = 'var(--primary-color)';
+            buyerBtn.style.background = '#f0faf5';
+            buyerBtn.style.color = 'var(--primary-color)';
+
+            farmerBtn.style.borderColor = '#ddd';
+            farmerBtn.style.background = 'transparent';
+            farmerBtn.style.color = '#888';
+
+            farmerFields.style.display = 'none';
+            document.getElementById('farm_name').required = false;
+            document.getElementById('location').required = false;
+        }
+    }
+    // Initialize
+    selectRole('Farmer');
+</script>
+{% endblock %}
